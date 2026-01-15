@@ -1,0 +1,2285 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <title>VanBerto’s: Missões CiberSeguras</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root{
+      --accent:#93c5fd;
+      --accent-soft:#dbeafe;
+      --muted:#64748b;
+      --card:#ffffff;
+      --card-soft:#f3f4ff;
+      --ok:#4ade80;
+      --err:#fb7185;
+      --warn:#fbbf24;
+    }
+
+    *{box-sizing:border-box;}
+
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:radial-gradient(circle at 20% 0%, #e0f2fe, #f5f3ff 55%, #e5e7eb 100%);
+      color:#0f172a;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:stretch;
+      overflow-x:hidden;
+      position:relative;
+    }
+
+    .star-field{
+      pointer-events:none;
+      position:fixed;
+      inset:0;
+      z-index:-3;
+      background-image:
+        radial-gradient(2px 2px at 10% 20%, rgba(148,163,184,0.4) 0, transparent 60%),
+        radial-gradient(1.5px 1.5px at 80% 30%, rgba(148,163,184,0.5) 0, transparent 55%),
+        radial-gradient(1.8px 1.8px at 30% 80%, rgba(148,163,184,0.4) 0, transparent 60%),
+        radial-gradient(1px 1px at 60% 60%, rgba(148,163,184,0.4) 0, transparent 55%);
+      opacity:0.5;
+      animation:starsDrift 60s linear infinite;
+    }
+
+    .space-layer{
+      pointer-events:none;
+      position:fixed;
+      inset:0;
+      z-index:-2;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(191,219,254,0.6), transparent 55%),
+        radial-gradient(circle at 80% 10%, rgba(221,214,254,0.5), transparent 60%);
+    }
+
+    .aurora-layer{
+      pointer-events:none;
+      position:fixed;
+      inset:0;
+      z-index:-1;
+      background:
+        linear-gradient(125deg, rgba(186,230,253,0.55), transparent 55%),
+        radial-gradient(circle at 70% 80%, rgba(221,214,254,0.6), transparent 60%);
+      mix-blend-mode:screen;
+      animation:auroraMove 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraMove{
+      0%{ transform:translateY(0) translateX(0); opacity:0.9; }
+      50%{ transform:translateY(-12px) translateX(-10px); opacity:1; }
+      100%{ transform:translateY(10px) translateX(12px); opacity:0.95; }
+    }
+
+    @keyframes starsDrift{
+      0%{ transform:translateY(0); }
+      100%{ transform:translateY(40px); }
+    }
+
+    #app{
+      width:100%;
+      max-width:1100px;
+      padding:16px;
+      margin:0 auto;
+      display:flex;
+      flex-direction:column;
+      gap:16px;
+    }
+
+    header{
+      background:linear-gradient(135deg,rgba(239,246,255,0.96),rgba(248,250,252,0.98));
+      border-radius:20px;
+      padding:14px 18px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      border:1px solid #c7d2fe;
+      box-shadow:0 12px 30px rgba(148,163,184,0.4);
+      flex-wrap:wrap;
+    }
+
+    header h1{
+      margin:0;
+      font-size:1.7rem;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      color:#111827;
+    }
+
+    .logo-emoji{
+      width:32px;
+      height:32px;
+      display:inline-block;
+      filter:drop-shadow(0 0 6px rgba(59,130,246,0.7));
+    }
+    .logo-emoji svg{
+      width:32px;
+      height:32px;
+      display:block;
+    }
+
+    header p{
+      margin:2px 0 0;
+      font-size:0.9rem;
+      color:var(--muted);
+    }
+
+    .badge-row{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .badge{
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid rgba(129,140,248,0.9);
+      background:rgba(239,246,255,0.96);
+      font-size:0.8rem;
+      color:#4f46e5;
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      white-space:nowrap;
+      box-shadow:0 0 12px rgba(191,219,254,0.6);
+    }
+
+    .btn{
+      border:none;
+      border-radius:999px;
+      padding:7px 13px;
+      font-size:0.9rem;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      cursor:pointer;
+      background:var(--accent);
+      color:#0b1120;
+      box-shadow:0 0 18px rgba(147,197,253,0.9);
+      transition:background 0.12s ease,transform 0.1s ease,box-shadow 0.12s ease;
+    }
+    .btn:hover{
+      background:#60a5fa;
+      transform:translateY(-1px) scale(1.02);
+      box-shadow:0 0 24px rgba(96,165,250,0.9);
+    }
+    .btn.secondary{
+      background:#eef2ff;
+      color:#1f2937;
+      box-shadow:none;
+      border:1px solid #c7d2fe;
+    }
+    .btn.secondary:hover{
+      background:#e0e7ff;
+      color:#111827;
+      box-shadow:0 0 12px rgba(129,140,248,0.4);
+    }
+    .btn.small{
+      font-size:0.8rem;
+      padding:4px 9px;
+    }
+
+    .screen{
+      background:rgba(255,255,255,0.98);
+      border-radius:20px;
+      border:1px solid #e5e7eb;
+      padding:14px;
+      box-shadow:0 16px 32px rgba(148,163,184,0.4);
+    }
+
+    .hidden{display:none !important;}
+
+    .menu-layout{
+      display:grid;
+      grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+      gap:16px;
+      align-items:stretch;
+    }
+    @media(max-width:900px){
+      .menu-layout{ grid-template-columns:1fr; }
+    }
+
+    .hero{
+      background:radial-gradient(circle at top,#e0f2fe,#eef2ff);
+      border-radius:18px;
+      padding:14px;
+      border:1px solid #bfdbfe;
+      position:relative;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      justify-content:space-between;
+    }
+    .hero::before{
+      content:"";
+      position:absolute;
+      inset:-40%;
+      background:radial-gradient(circle at 20% 0%,rgba(191,219,254,0.6),transparent 60%);
+      opacity:0.7;
+      pointer-events:none;
+    }
+    .hero-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+      position:relative;
+      z-index:1;
+    }
+    .hero-text{ flex:1 1 220px; }
+    .hero-text h2{
+      margin:0;
+      font-size:1.7rem;
+      color:#0f172a;
+    }
+    .hero-text p{
+      margin:4px 0 0;
+      font-size:0.9rem;
+      color:var(--muted);
+    }
+    .hero-robot-wrap{
+      width:210px;
+      height:210px;
+      position:relative;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-shrink:0;
+    }
+    .hero-glow{
+      position:absolute;
+      width:170%;
+      height:170%;
+      border-radius:999px;
+      background:radial-gradient(circle,#93c5fd,transparent 60%);
+      opacity:0.4;
+      filter:blur(16px);
+      animation:heroGlow 5s ease-in-out infinite alternate;
+    }
+    .hero-robot{
+      width:170px;
+      height:170px;
+      position:relative;
+      z-index:1;
+      animation:float 3.3s ease-in-out infinite;
+      transition:transform 0.18s ease, filter 0.18s ease;
+    }
+    .hero-robot svg{
+      width:170px;
+      height:170px;
+      display:block;
+    }
+    .hero-robot:hover{
+      transform:translateY(-8px) scale(1.04);
+      filter:drop-shadow(0 0 24px rgba(96,165,250,1));
+    }
+    @keyframes float{
+      0%,100%{transform:translateY(0);}
+      50%{transform:translateY(-8px);}
+    }
+    @keyframes heroGlow{
+      0%{opacity:0.35; transform:scale(1);}
+      100%{opacity:0.7; transform:scale(1.1);}
+    }
+    .hero-bottom{
+      font-size:0.85rem;
+      color:var(--muted);
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      align-items:center;
+      justify-content:space-between;
+      position:relative;
+      z-index:1;
+    }
+    .pill{
+      padding:3px 10px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,254,0.9);
+      font-size:0.78rem;
+      color:#374151;
+      background:rgba(248,250,252,0.96);
+      backdrop-filter:blur(12px);
+    }
+
+    .menu-header h2{
+      margin:0;
+      font-size:1.2rem;
+      color:#111827;
+    }
+    .menu-header p{
+      margin:4px 0 0;
+      font-size:0.9rem;
+      color:var(--muted);
+    }
+
+    .cycle-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:12px;
+      margin-top:12px;
+    }
+    .cycle-card{
+      background:radial-gradient(circle at top left,rgba(191,219,254,0.9),rgba(255,255,255,0.96));
+      border-radius:16px;
+      padding:12px;
+      border:1px solid #bfdbfe;
+      cursor:pointer;
+      transition:transform 0.15s ease,box-shadow 0.15s ease,border-color 0.15s ease;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      position:relative;
+      overflow:hidden;
+    }
+    .cycle-card::after{
+      content:"";
+      position:absolute;
+      width:140px;
+      height:140px;
+      border-radius:999px;
+      background:radial-gradient(circle,rgba(191,219,254,0.6),transparent 70%);
+      right:-40px;
+      top:-40px;
+      opacity:0.7;
+    }
+    .cycle-card:hover{
+      transform:translateY(-2px) scale(1.01);
+      border-color:rgba(129,140,248,0.9);
+      box-shadow:0 14px 40px rgba(191,219,254,0.9);
+    }
+    .cycle-title{
+      font-weight:600;
+      display:flex;
+      align-items:center;
+      gap:6px;
+      font-size:1.05rem;
+      color:#111827;
+    }
+    .cycle-sub{
+      font-size:0.85rem;
+      color:var(--muted);
+    }
+    .chip-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:4px;
+      margin-top:4px;
+      position:relative;
+      z-index:1;
+    }
+    .chip{
+      border-radius:999px;
+      border:1px solid #e5e7eb;
+      padding:2px 8px;
+      font-size:0.8rem;
+      background:#f9fafb;
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      color:#111827;
+    }
+    .chip .emoji{font-size:0.95rem;}
+
+    .back-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-bottom:6px;
+    }
+    .small-text{
+      font-size:0.8rem;
+      color:var(--muted);
+    }
+    .theme-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+      gap:12px;
+      margin-top:10px;
+    }
+    .theme-card{
+      background:radial-gradient(circle at top,rgba(219,234,254,0.9),#ffffff);
+      border-radius:16px;
+      padding:12px;
+      border:1px solid #c7d2fe;
+      cursor:pointer;
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      transition:transform 0.15s ease,box-shadow 0.15s ease,border-color 0.15s ease;
+      position:relative;
+      overflow:hidden;
+    }
+    .theme-card:hover{
+      transform:translateY(-1px) scale(1.01);
+      border-color:rgba(129,140,248,0.9);
+      box-shadow:0 12px 35px rgba(191,219,254,0.8);
+    }
+    .theme-card.natal::before{
+      content:"";
+      position:absolute;
+      inset:-20px;
+      background:radial-gradient(circle at top,rgba(254,249,195,0.4),transparent 60%);
+      opacity:0.7;
+      pointer-events:none;
+    }
+    .theme-title{
+      font-weight:600;
+      font-size:1rem;
+      display:flex;
+      align-items:center;
+      gap:6px;
+      color:#111827;
+    }
+    .theme-sub{
+      font-size:0.85rem;
+      color:var(--muted);
+    }
+
+    .game-layout{
+      display:grid;
+      grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+      gap:12px;
+    }
+    @media(max-width:900px){
+      .game-layout{ grid-template-columns:1fr; }
+    }
+    .breadcrumbs{
+      font-size:0.86rem;
+      color:var(--muted);
+      display:flex;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:6px;
+    }
+    .breadcrumbs strong{
+      color:#4f46e5;
+    }
+    .level-info{
+      margin-bottom:6px;
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+    .level-title{
+      font-size:1.05rem;
+      font-weight:600;
+      display:flex;
+      align-items:center;
+      gap:6px;
+      color:#111827;
+    }
+    .level-desc{
+      font-size:0.9rem;
+      color:var(--muted);
+    }
+    .tag-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:4px;
+    }
+    .tag{
+      padding:2px 8px;
+      border-radius:999px;
+      border:1px solid #e5e7eb;
+      font-size:0.78rem;
+      color:#4b5563;
+      background:#f9fafb;
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+    }
+    .grid-wrapper{
+      background:linear-gradient(135deg,#e0f2fe,#f5f3ff);
+      border-radius:18px;
+      padding:8px;
+      border:1px solid #c7d2fe;
+      box-shadow:inset 0 0 0 1px rgba(226,232,240,0.8);
+    }
+    .grid{
+      display:grid;
+      gap:4px;
+      width:100%;
+    }
+    .cell{
+      background:#f9fafb;
+      border-radius:10px;
+      border:1px solid #e5e7eb;
+      position:relative;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:1.4rem;
+      aspect-ratio:1/1;
+      overflow:hidden;
+      transition:background 0.15s ease,transform 0.15s ease,border-color 0.15s ease;
+    }
+    .cell.item{
+      background:rgba(254,249,195,0.7);
+      border-color:rgba(250,204,21,0.8);
+    }
+    .cell.deposit{
+      background:rgba(187,247,208,0.7);
+      border-color:rgba(34,197,94,0.9);
+    }
+    .cell.obstacle{
+      background:rgba(248,113,113,0.08);
+      border-color:rgba(248,113,113,0.8);
+    }
+    .cell.robot-cell{
+      background:radial-gradient(circle at top,#dbeafe,#e0f2fe);
+      border-color:rgba(129,140,248,0.9);
+      box-shadow:0 0 18px rgba(129,140,248,0.8);
+      transform:scale(1.02);
+    }
+    .robot-icon{
+      width:80%;
+      height:80%;
+      display:inline-block;
+      pointer-events:none;
+      transform-origin:center center;
+      transition:transform 0.2s ease;
+    }
+    .robot-dir{
+      position:absolute;
+      bottom:3px;
+      right:6px;
+      font-size:0.7rem;
+      opacity:0.9;
+    }
+
+    .item-emoji{
+      font-size:2.4rem;
+      filter:drop-shadow(0 0 4px rgba(255,255,255,0.8));
+    }
+
+    .obstacle-emoji{
+      font-size:2.4rem;
+      opacity:1;
+      filter:drop-shadow(0 0 6px rgba(255,255,255,0.7));
+    }
+
+    .deposit-emoji{
+      font-size:2.6rem;
+      filter:drop-shadow(0 0 8px rgba(74,222,128,0.9));
+    }
+
+    .commands{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      margin-bottom:6px;
+    }
+    .cmd-btn{
+      border-radius:999px;
+      border:1px solid #e5e7eb;
+      background:#f9fafb;
+      color:#111827;
+      padding:5px 9px;
+      font-size:0.85rem;
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      cursor:pointer;
+      transition:background 0.12s ease,border-color 0.12s ease,transform 0.1s ease;
+    }
+    .cmd-btn:hover{
+      background:#e0f2fe;
+      border-color:rgba(129,140,248,0.7);
+      transform:translateY(-1px);
+    }
+    .feedback-box{
+      font-size:0.9rem;
+      margin-top:4px;
+      min-height:20px;
+    }
+    .feedback-ok{color:var(--ok);}
+    .feedback-err{color:var(--err);}
+    .feedback-warn{color:var(--warn);}
+
+    .controls-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      margin-top:6px;
+    }
+    .status-bar{
+      margin-top:8px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .stars{
+      font-size:1.1rem;
+      transition:transform 0.25s ease;
+    }
+    .stars.animate{
+      transform:scale(1.3);
+    }
+    .moves{
+      font-size:0.85rem;
+      color:var(--muted);
+    }
+    .queue-box{
+      margin-top:8px;
+      padding:8px;
+      border-radius:10px;
+      background:#f9fafb;
+      border:1px dashed #cbd5f5;
+      min-height:44px;
+      font-size:0.85rem;
+      display:flex;
+      flex-wrap:wrap;
+      gap:4px;
+    }
+    .queue-chip{
+      padding:3px 7px;
+      border-radius:999px;
+      background:#e0f2fe;
+      border:1px solid #bfdbfe;
+    }
+
+    .popup{
+      position:fixed;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      pointer-events:none;
+      opacity:0;
+      transition:opacity 0.25s ease;
+      z-index:10;
+    }
+    .popup.visible{
+      opacity:1;
+      pointer-events:auto;
+    }
+    .popup-inner{
+      background:#ffffff;
+      border-radius:16px;
+      padding:14px 18px;
+      border:1px solid #e5e7eb;
+      box-shadow:0 18px 40px rgba(148,163,184,0.7);
+      text-align:center;
+      max-width:320px;
+    }
+    .popup-inner h3{
+      margin:0 0 6px;
+      color:#111827;
+    }
+    .popup-inner p{
+      margin:4px 0;
+      font-size:0.9rem;
+      color:var(--muted);
+      white-space:pre-line;
+    }
+
+    .robot-dance{
+      animation:robotDance 1s ease;
+    }
+    @keyframes robotDance{
+      0%{transform:rotate(0deg) scale(1);}
+      15%{transform:rotate(-15deg) scale(1.08);}
+      30%{transform:rotate(15deg) scale(1.08);}
+      45%{transform:rotate(-15deg) scale(1.1);}
+      60%{transform:rotate(15deg) scale(1.1);}
+      80%{transform:rotate(0deg) scale(1.05);}
+      100%{transform:rotate(0deg) scale(1);}
+    }
+  </style>
+</head>
+<body>
+  <div class="star-field"></div>
+  <div class="space-layer"></div>
+  <div class="aurora-layer"></div>
+
+  <div id="app">
+    <header>
+      <div>
+        <h1><span class="logo-emoji" id="logo-robot"></span> VanBerto’s: Missões CiberSeguras</h1>
+        <p>Professores: <strong>Vanda Várzea</strong> &amp; <strong>Berto Mendonça</strong></p>
+      </div>
+      <div class="badge-row">
+        <div class="badge">🛡️ Pensamento computacional &amp; Ciberssegurança</div>
+        <button class="btn secondary small" id="btn-mute">🔊 Som</button>
+        <!-- BOTÕES TOPO -->
+        <button class="btn secondary small" id="btn-reset-level-top">🔁 Reiniciar nível</button>
+        <button class="btn secondary small" id="btn-reset-theme">🗑 Reset missão</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- MENU INICIAL -->
+      <section id="menu-screen" class="screen">
+        <div class="menu-layout">
+          <div class="hero">
+            <div class="hero-top">
+              <div class="hero-text">
+                <h2>Hora do Código Protege o computador do VanBerto!</h2>
+                <p>Explora missões CiberSeguras dentro de um computador mágico. Programa o VanBerto e ajuda a afastar vírus, spam e ataques digitais — da sala de aula até à nuvem.</p>
+              </div>
+              <div class="hero-robot-wrap">
+                <div class="hero-glow"></div>
+                <div class="hero-robot" id="hero-robot"></div>
+              </div>
+            </div>
+            <div class="hero-bottom">
+              <span class="pill">💡 Pensa no caminho antes de programar. No 2.º ciclo crias a sequência e só depois executas.</span>
+              <span class="pill">📥 O VanBerto só pode transportar <strong>1 ficheiro de cada vez</strong> até à zona segura.</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="menu-header">
+              <h2>Escolhe o teu ciclo</h2>
+              <p>Começa pelo <strong>1.º Ciclo</strong> para explicar os comandos. Depois explora os desafios do <strong>2.º Ciclo</strong> com ataques digitais mais complexos (sempre fictícios).</p>
+            </div>
+            <div class="cycle-grid">
+              <div class="cycle-card" id="btn-cycle-1c">
+                <div class="cycle-title">
+                  <span>1.º Ciclo</span>
+                  <span>🌟</span>
+                </div>
+                <div class="cycle-sub">6–10 anos · Grelhas pequenas · Comandos imediatos</div>
+                <div class="chip-row">
+                  <div class="chip"><span class="emoji">💻</span>Computador Seguro</div>
+                  <div class="chip"><span class="emoji">🌐</span>Internet Segura</div>
+                  <div class="chip"><span class="emoji">✉️</span>Emails e Phishing</div>
+                  <div class="chip"><span class="emoji">🔑</span>Passwords Fortes</div>
+                </div>
+              </div>
+
+              <div class="cycle-card" id="btn-cycle-2c" style="background:radial-gradient(circle at top left,rgba(221,214,254,0.95),rgba(255,255,255,0.96));">
+                <div class="cycle-title">
+                  <span>2.º Ciclo</span>
+                  <span>🚀</span>
+                </div>
+                <div class="cycle-sub">10–12 anos · Sequência de comandos · Obstáculos digitais e caminhos otimizados</div>
+                <div class="chip-row">
+                  <div class="chip"><span class="emoji">🧱</span>Firewall &amp; Rede</div>
+                  <div class="chip"><span class="emoji">🐞</span>Malware Fictício</div>
+                  <div class="chip"><span class="emoji">📨</span>Phishing &amp; Spam</div>
+                  <div class="chip"><span class="emoji">💾</span>Backups Seguros</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TEMAS 1.º CICLO -->
+      <section id="themes-1c" class="screen hidden">
+        <div class="back-row">
+          <button class="btn secondary small" id="btn-back-menu-1c">← Voltar ao menu</button>
+          <span class="small-text">1.º Ciclo (6–10 anos) · Comandos imediatos dentro do computador.</span>
+        </div>
+        <div class="theme-grid">
+          <div class="theme-card" data-cycle="1c" data-theme="computador">
+            <div class="theme-title">
+              <span>Computador Seguro</span>
+              <span>💻🧼</span>
+            </div>
+            <div class="theme-sub">Limpa ficheiros estranhos e leva-os para a quarentena segura.</div>
+            <div class="chip-row">
+              <div class="chip"><span class="emoji">🐞</span>Bugs fofinhos</div>
+              <div class="chip"><span class="emoji">🛡️</span>Zona segura</div>
+            </div>
+          </div>
+
+          <div class="theme-card" data-cycle="1c" data-theme="internet">
+            <div class="theme-title">
+              <span>Internet Segura</span>
+              <span>🌐🔒</span>
+            </div>
+            <div class="theme-sub">Evita páginas perigosas e guarda apenas ligações seguras.</div>
+            <div class="chip-row">
+              <div class="chip"><span class="emoji">🔗</span>Links</div>
+              <div class="chip"><span class="emoji">🚫</span>Sites suspeitos</div>
+            </div>
+          </div>
+
+          <div class="theme-card" data-cycle="1c" data-theme="email">
+            <div class="theme-title">
+              <span>Emails &amp; Phishing</span>
+              <span>✉️🎣</span>
+            </div>
+            <div class="theme-sub">Separa emails bons de mensagens suspeitas.</div>
+            <div class="chip-row">
+              <div class="chip"><span class="emoji">📥</span>Caixa de entrada</div>
+              <div class="chip"><span class="emoji">⚠️</span>Phishing fictício</div>
+            </div>
+          </div>
+
+          <div class="theme-card natal" data-cycle="1c" data-theme="passwords">
+            <div class="theme-title">
+              <span>Passwords Fortes</span>
+              <span>🔑✨</span>
+            </div>
+            <div class="theme-sub">Ajuda o VanBerto a guardar senhas fortes e seguras.</div>
+            <div class="chip-row">
+              <div class="chip"><span class="emoji">🔒</span>Cofre digital</div>
+              <div class="chip"><span class="emoji">⭐</span>Senhas seguras</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TEMAS 2.º CICLO -->
+      <section id="themes-2c" class="screen hidden">
+        <div class="back-row">
+          <button class="btn secondary small" id="btn-back-menu-2c">← Voltar ao menu</button>
+          <span class="small-text">2.º Ciclo (10–12 anos) · Criar sequência e só depois executar, como num programa.</span>
+        </div>
+        <div class="theme-grid">
+          <div class="theme-card" data-cycle="2c" data-theme="firewall">
+            <div class="theme-title">
+              <span>Firewall &amp; Rede</span>
+              <span>🧱🌐</span>
+            </div>
+            <div class="theme-sub">Dirige o tráfego seguro até ao servidor, evitando zonas perigosas.</div>
+            <div class="chip-row">
+              <div class="chip"><span class="emoji">📡</span>Rede</div>
+              <div class="chip"><span class="emoji">🧱</span>Firewall</div>
+            </div>
+          </div>
+
+          <div class="theme-card" data-cycle="2c" data-theme="malware">
+            <div class="theme-title">
+              <span>Malware Fictício</span>
+              <span>🐞🚫</span>
+            </div>
+            <div class="theme-sub">Deteta ficheiros perigosos (de brincadeira) e leva-os para quarentena.</div>
+            <div class="chip-row">
+              <div class="chip"><span class="emoji">🐛</span>“Vírus” desenhados</div>
+              <div class="chip"><span class="emoji">🧪</span>Quarentena</div>
+            </div>
+          </div>
+
+          <div class="theme-card" data-cycle="2c" data-theme="phishing">
+            <div class="theme-title">
+              <span>Phishing &amp; Spam</span>
+              <span>📨🎣</span>
+            </div>
+            <div class="theme-sub">Filtra emails suspeitos e evita cair em armadilhas.</div>
+            <div class="chip-row">
+              <div class="chip"><span class="emoji">✉️</span>Email</div>
+              <div class="chip"><span class="emoji">🚯</span>Spam</div>
+            </div>
+          </div>
+
+          <div class="theme-card natal" data-cycle="2c" data-theme="backup">
+            <div class="theme-title">
+              <span>Backups Seguros</span>
+              <span>💾🛡️</span>
+            </div>
+            <div class="theme-sub">Guarda cópias de segurança em locais protegidos.</div>
+            <div class="chip-row">
+              <div class="chip"><span class="emoji">💽</span>Dados</div>
+              <div class="chip"><span class="emoji">🧊</span>Armazenamento seguro</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ECRÃ JOGO -->
+      <section id="game-screen" class="screen hidden">
+        <div class="back-row">
+          <div class="breadcrumbs">
+            <button class="btn secondary small" id="btn-back-themes">← Temas</button>
+            <span> / <strong id="crumb-theme">Tema</strong> · <span id="crumb-level">Nível 1</span></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button class="btn secondary small" id="btn-main-menu">🏠 Menu</button>
+            <span class="pill" id="pill-difficulty">Dificuldade: fácil</span>
+          </div>
+        </div>
+
+        <div class="game-layout">
+          <div>
+            <div class="level-info">
+              <div class="level-title">
+                <span id="level-title-text">Título</span>
+                <span id="level-emoji">🛡️</span>
+              </div>
+              <div class="level-desc" id="level-desc">Descrição do objetivo.</div>
+              <div class="tag-row">
+                <span class="tag"><span>🧩</span> Recolhe todos os ficheiros perigosos ou importantes e leva-os à zona segura 🛡️.</span>
+                <span class="tag"><span>📥</span> O VanBerto só pode levar <strong>1 ficheiro de cada vez</strong>.</span>
+                <span class="tag"><span>⭐</span> Menos comandos = sistema mais protegido.</span>
+              </div>
+            </div>
+
+            <div class="grid-wrapper">
+              <div id="grid" class="grid"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="tag-row" style="margin-bottom:6px;">
+              <span class="tag"><span>🎮</span> Comandos do VanBerto</span>
+            </div>
+            <div class="commands">
+              <button class="cmd-btn" data-cmd="MOVE">
+                <span>⬆️</span><span>Avançar</span>
+              </button>
+              <button class="cmd-btn" data-cmd="LEFT">
+                <span>↩️</span><span>Virar esquerda</span>
+              </button>
+              <button class="cmd-btn" data-cmd="RIGHT">
+                <span>↪️</span><span>Virar direita</span>
+              </button>
+              <button class="cmd-btn" data-cmd="COLLECT">
+                <span>✋</span><span>Recolher</span>
+              </button>
+              <button class="cmd-btn" data-cmd="DROP">
+                <span>📥</span><span>Depositar</span>
+              </button>
+            </div>
+
+            <div id="queue-box" class="queue-box hidden">
+              <span id="queue-label" style="margin-right:4px;">Sequência:</span>
+              <div id="queue-commands" style="display:flex;flex-wrap:wrap;gap:4px;"></div>
+            </div>
+
+            <div class="feedback-box" id="feedback"></div>
+
+            <div class="controls-row">
+              <button class="btn small" id="btn-run-queue">▶️ Executar sequência</button>
+              <button class="btn secondary small" id="btn-undo-queue">Apagar</button>
+              <button class="btn secondary small" id="btn-clear-queue">🧹 Limpar sequência</button>
+              <button class="btn secondary small" id="btn-reset-level">↺ Reiniciar nível</button>
+            </div>
+
+            <div class="status-bar">
+              <div>
+                <div class="stars" id="stars">☆☆☆</div>
+                <div class="moves" id="moves">Movimentos: 0</div>
+              </div>
+              <div class="small-text" id="hint-text">
+                No 2.º ciclo, escolhe os comandos primeiro e só depois carrega em “Executar sequência”.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- POPUP DE NÍVEL CONCLUÍDO -->
+  <div class="popup" id="popup-complete">
+    <div class="popup-inner">
+      <h3 id="popup-title">Missão concluída!</h3>
+      <div id="popup-stars" style="font-size:1.4rem;margin:4px 0;">⭐⭐⭐</div>
+      <p id="popup-text">Ótimo trabalho, o computador está mais seguro!</p>
+      <button class="btn small" id="popup-next">Continuar</button>
+    </div>
+  </div>
+
+  <!-- SONS -->
+  <audio id="soundMove"    src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+  <audio id="soundSuccess" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"></audio>
+  <audio id="soundError"   src="https://actions.google.com/sounds/v1/cartoon/boing.ogg"></audio>
+  <audio id="soundBump"    src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"></audio>
+  <audio id="soundVictory" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"></audio>
+
+<script>
+  /* ROBÔ SVG */
+  const VANBERTO_SVG = `
+<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e5f2ff"/>
+      <stop offset="100%" stop-color="#bfdbfe"/>
+    </linearGradient>
+    <linearGradient id="visorGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+
+  <circle cx="40" cy="40" r="32" fill="rgba(148,163,184,0.18)"/>
+  <rect x="18" y="30" width="44" height="32" rx="14"
+        fill="url(#bodyGrad)" stroke="#e5e7eb" stroke-width="2"/>
+  <circle cx="40" cy="46" r="7" fill="#9ca3af"/>
+  <rect x="22" y="10" width="36" height="26" rx="13"
+        fill="url(#bodyGrad)" stroke="#e5e7eb" stroke-width="2"/>
+  <rect x="26" y="15" width="28" height="16" rx="8"
+        fill="url(#visorGrad)" stroke="#e0f2fe" stroke-width="1.5"/>
+  <circle cx="33" cy="23" r="2.5" fill="#0f172a"/>
+  <circle cx="47" cy="23" r="2.5" fill="#0f172a"/>
+  <circle cx="33" cy="23" r="1" fill="#e0f2fe"/>
+  <circle cx="47" cy="23" r="1" fill="#e0f2fe"/>
+
+  <line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/>
+  <circle cx="40" cy="3" r="2.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1"/>
+
+  <rect x="12" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/>
+  <rect x="62" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/>
+
+  <rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937"/>
+  <rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937"/>
+  <circle cx="28" cy="62" r="2" fill="#9ca3af"/>
+  <circle cx="52" cy="62" r="2" fill="#9ca3af"/>
+</svg>
+`;
+
+  const logoRobotEl = document.getElementById("logo-robot");
+  const heroRobotEl = document.getElementById("hero-robot");
+  if(logoRobotEl) logoRobotEl.innerHTML = VANBERTO_SVG;
+  if(heroRobotEl) heroRobotEl.innerHTML = VANBERTO_SVG;
+
+  /* DADOS DOS NÍVEIS – CIBERSEGURANÇA FICTÍCIA */
+  const GAME_DATA = {
+    "1c": {
+      name: "1.º Ciclo",
+      mode: "direct",
+      themes: {
+        computador: {
+          name: "Computador Seguro",
+          emoji: "💻🧼",
+          itemEmojis: ["🐞","🐛","🦠"],
+          obstacleEmoji: "🧱",
+          levels: [
+            {
+              size:5,
+              robot:[4,0],
+              items:[[2,2]],
+              deposit:[[0,4]],
+              obstacles:[],
+              difficulty:"Fácil",
+              desc:"Apanha o “bichinho digital” e leva-o para o cofre de quarentena 🛡️."
+            },
+            {
+              size:5,
+              robot:[4,0],
+              items:[[3,2],[1,3]],
+              deposit:[[0,4]],
+              obstacles:[[2,1]],
+              difficulty:"Médio",
+              desc:"Há mais bichinhos no computador. Contorna o bloco vermelho e coloca-os na quarentena segura."
+            },
+            {
+              size:5,
+              robot:[4,0],
+              items:[[3,1],[1,2],[2,3]],
+              deposit:[[0,4]],
+              obstacles:[[2,1],[3,3]],
+              difficulty:"Médio/Avançado",
+              desc:"Os bichinhos espalharam-se por vários ficheiros. Pensa bem no caminho para não andares às voltas."
+            },
+            {
+              size:6,
+              robot:[5,0],
+              items:[[4,2],[3,4],[1,3]],
+              deposit:[[0,5]],
+              obstacles:[[3,1],[2,2],[2,4]],
+              difficulty:"Difícil",
+              desc:"O computador é maior e tem mais zonas bloqueadas. Usa o menor número de comandos possível."
+            },
+            {
+              size:6,
+              robot:[5,1],
+              items:[[4,3],[3,1],[2,4],[1,2]],
+              deposit:[[0,5]],
+              obstacles:[[4,2],[3,3],[2,1],[1,4]],
+              difficulty:"Desafio",
+              desc:"Grande faxina digital! Recolhe todos os bichinhos e protege o computador."
+            }
+          ]
+        },
+        internet: {
+          name: "Internet Segura",
+          emoji: "🌐🔒",
+          itemEmojis: ["🔗","📎","📁"],
+          obstacleEmoji: "🚫",
+          levels: [
+            {
+              size:5,
+              robot:[4,2],
+              items:[[2,2]],
+              deposit:[[0,0]],
+              obstacles:[],
+              difficulty:"Fácil",
+              desc:"Leva o link seguro até à zona protegida. Não cliques em tudo o que aparece!"
+            },
+            {
+              size:5,
+              robot:[4,4],
+              items:[[3,1],[1,3]],
+              deposit:[[0,0]],
+              obstacles:[[2,2]],
+              difficulty:"Médio",
+              desc:"Evita o ícone de aviso 🚫 e guarda só as ligações seguras."
+            },
+            {
+              size:5,
+              robot:[4,4],
+              items:[[3,1],[1,3],[2,4]],
+              deposit:[[0,0]],
+              obstacles:[[2,2],[3,3]],
+              difficulty:"Médio/Avançado",
+              desc:"Há links por todo o lado. Não passes por cima dos avisos vermelhos."
+            },
+            {
+              size:6,
+              robot:[5,4],
+              items:[[4,1],[3,3],[2,4]],
+              deposit:[[0,0]],
+              obstacles:[[3,2],[3,4],[1,2]],
+              difficulty:"Difícil",
+              desc:"A navegação é mais complicada. Planeia uma rota segura até à zona protegida."
+            },
+            {
+              size:6,
+              robot:[5,5],
+              items:[[4,1],[4,3],[2,4],[1,1]],
+              deposit:[[0,0]],
+              obstacles:[[3,2],[3,4],[2,2],[1,3]],
+              difficulty:"Desafio",
+              desc:"Último desafio da Internet Segura! Guarda os links bons e foge dos perigos."
+            }
+          ]
+        },
+        email: {
+          name: "Emails & Phishing",
+          emoji: "✉️🎣",
+          itemEmojis: ["✉️","📨","📧"],
+          obstacleEmoji: "⚠️",
+          levels: [
+            {
+              size:5,
+              robot:[4,1],
+              items:[[2,1]],
+              deposit:[[0,3]],
+              obstacles:[],
+              difficulty:"Fácil",
+              desc:"Leva o email importante até à pasta segura."
+            },
+            {
+              size:5,
+              robot:[4,1],
+              items:[[3,3],[1,1]],
+              deposit:[[0,3]],
+              obstacles:[[2,2]],
+              difficulty:"Médio",
+              desc:"Evita os avisos de phishing ⚠️ e organiza os emails."
+            },
+            {
+              size:5,
+              robot:[4,1],
+              items:[[3,3],[1,1],[2,4]],
+              deposit:[[0,3]],
+              obstacles:[[2,2],[3,2]],
+              difficulty:"Médio/Avançado",
+              desc:"Há emails em várias pastas. Só os seguros vão para a zona protegida."
+            },
+            {
+              size:6,
+              robot:[5,1],
+              items:[[4,3],[3,4],[1,2]],
+              deposit:[[0,4]],
+              obstacles:[[3,2],[2,2],[2,3]],
+              difficulty:"Difícil",
+              desc:"Evita os alertas de phishing e guarda os emails certos."
+            },
+            {
+              size:6,
+              robot:[5,0],
+              items:[[4,2],[4,4],[2,1],[1,3]],
+              deposit:[[0,4]],
+              obstacles:[[3,1],[3,3],[2,3],[1,1]],
+              difficulty:"Desafio",
+              desc:"Caixa de entrada cheia! Ajuda o VanBerto a separar o que é seguro."
+            }
+          ]
+        },
+        passwords: {
+          name: "Passwords Fortes",
+          emoji: "🔑✨",
+          itemEmojis: ["🔑","⭐","🧩"],
+          obstacleEmoji: "🧱",
+          levels: [
+            {
+              size:5,
+              robot:[4,0],
+              items:[[2,2]],
+              deposit:[[0,4]],
+              obstacles:[],
+              difficulty:"Fácil",
+              desc:"Recolhe a senha forte e guarda-a no cofre."
+            },
+            {
+              size:5,
+              robot:[4,0],
+              items:[[3,1],[1,3]],
+              deposit:[[0,4]],
+              obstacles:[[2,2]],
+              difficulty:"Médio",
+              desc:"Passa pelos símbolos certos e leva as senhas fortes para o cofre."
+            },
+            {
+              size:5,
+              robot:[4,0],
+              items:[[3,1],[1,3],[2,4]],
+              deposit:[[0,4]],
+              obstacles:[[2,2],[3,3]],
+              difficulty:"Médio/Avançado",
+              desc:"Várias senhas espalhadas. Organiza-as na zona segura."
+            },
+            {
+              size:6,
+              robot:[5,0],
+              items:[[4,2],[3,4],[1,3]],
+              deposit:[[0,5]],
+              obstacles:[[3,1],[2,2],[2,4]],
+              difficulty:"Difícil",
+              desc:"O cofre está longe e há blocos pelo caminho. Não te esqueças: não partilhar passwords!"
+            },
+            {
+              size:6,
+              robot:[5,1],
+              items:[[4,3],[4,5],[2,2],[1,4]],
+              deposit:[[0,5]],
+              obstacles:[[4,2],[3,3],[2,4],[1,2]],
+              difficulty:"Desafio",
+              desc:"Grande missão de segurança! Todas as senhas fortes devem ficar protegidas."
+            }
+          ]
+        }
+      }
+    },
+    "2c": {
+      name: "2.º Ciclo",
+      mode: "queue",
+      themes: {
+        firewall: {
+          name: "Firewall & Rede",
+          emoji: "🧱🌐",
+          itemEmojis: ["📡","🔌","🔐"],
+          obstacleEmoji: "⛔",
+          levels: [
+            {
+              size:6,
+              robot:[5,0],
+              items:[[4,2],[2,1]],
+              deposit:[[0,5]],
+              obstacles:[[3,2],[3,3]],
+              difficulty:"Fácil",
+              desc:"Leva os pacotes de dados até ao servidor protegido, evitando zonas bloqueadas."
+            },
+            {
+              size:6,
+              robot:[5,0],
+              items:[[4,4],[2,1],[1,3]],
+              deposit:[[0,5]],
+              obstacles:[[3,2],[3,3],[4,1]],
+              difficulty:"Médio",
+              desc:"Mais dados para entregar e mais zonas proibidas. Planeia a sequência."
+            },
+            {
+              size:6,
+              robot:[5,0],
+              items:[[4,4],[3,1],[2,3],[1,4]],
+              deposit:[[0,5]],
+              obstacles:[[3,2],[3,3],[4,1],[2,2]],
+              difficulty:"Médio/Avançado",
+              desc:"Gere bem o caminho para não bloqueares a rede."
+            },
+            {
+              size:7,
+              robot:[6,0],
+              items:[[5,2],[4,4],[2,1],[1,3]],
+              deposit:[[0,6]],
+              obstacles:[[4,2],[4,3],[3,3],[2,2]],
+              difficulty:"Difícil",
+              desc:"Rede maior, mais firewalls. Evita becos sem saída na sequência."
+            },
+            {
+              size:7,
+              robot:[6,1],
+              items:[[5,3],[5,5],[3,1],[2,4]],
+              deposit:[[0,6]],
+              obstacles:[[4,2],[4,4],[3,3],[2,2],[1,4]],
+              difficulty:"Desafio",
+              desc:"Grande missão de rede! Garante que todos os dados chegam ao servidor em segurança."
+            }
+          ]
+        },
+        malware: {
+          name: "Malware Fictício",
+          emoji: "🐞🚫",
+          itemEmojis: ["🐛","🦠","💣"],
+          obstacleEmoji: "🔥",
+          levels: [
+            {
+              size:6,
+              robot:[5,1],
+              items:[[4,3],[2,4]],
+              deposit:[[0,2]],
+              obstacles:[[3,2],[3,3]],
+              difficulty:"Fácil",
+              desc:"Recolhe os “malwares” de brincadeira e leva-os para a zona de quarentena, longe do sistema."
+            },
+            {
+              size:7,
+              robot:[6,1],
+              items:[[5,4],[3,5],[2,2]],
+              deposit:[[0,3]],
+              obstacles:[[4,2],[4,3],[3,3],[2,4]],
+              difficulty:"Médio",
+              desc:"Não deixes os bichinhos digitais chegarem às pastas importantes."
+            },
+            {
+              size:7,
+              robot:[6,1],
+              items:[[5,4],[4,6],[3,5],[2,2]],
+              deposit:[[0,3]],
+              obstacles:[[4,2],[4,3],[3,3],[2,4],[1,2]],
+              difficulty:"Médio/Avançado",
+              desc:"Mais ameaças fictícias espalhadas. Cuida bem do caminho da limpeza digital."
+            },
+            {
+              size:7,
+              robot:[6,2],
+              items:[[5,4],[4,6],[3,1],[2,5]],
+              deposit:[[0,3]],
+              obstacles:[[4,2],[4,3],[3,3],[3,4],[2,2],[1,4]],
+              difficulty:"Difícil",
+              desc:"Limpa os bichinhos digitais sem passar pelo fogo (zonas muito perigosas)."
+            },
+            {
+              size:7,
+              robot:[6,3],
+              items:[[5,1],[5,5],[4,6],[3,2],[2,4]],
+              deposit:[[0,3]],
+              obstacles:[[4,2],[4,3],[3,3],[3,4],[2,2],[1,4],[1,2]],
+              difficulty:"Desafio",
+              desc:"Desafio final de malware (fictício)! Protege o sistema com uma sequência bem pensada."
+            }
+          ]
+        },
+        phishing: {
+          name: "Phishing & Spam",
+          emoji: "📨🎣",
+          itemEmojis: ["✉️","📨","🚯"],
+          obstacleEmoji: "⚠️",
+          levels: [
+            {
+              size:6,
+              robot:[5,2],
+              items:[[4,1],[2,3]],
+              deposit:[[0,4]],
+              obstacles:[[3,2],[3,3]],
+              difficulty:"Fácil",
+              desc:"Leva mensagens suspeitas até à pasta de spam. Não cliques em links estranhos!"
+            },
+            {
+              size:7,
+              robot:[6,2],
+              items:[[5,4],[4,1],[2,4]],
+              deposit:[[0,5]],
+              obstacles:[[4,3],[3,3],[3,4],[2,2]],
+              difficulty:"Médio",
+              desc:"Mais spam e phishing. Organiza tudo na pasta certa."
+            },
+            {
+              size:7,
+              robot:[6,2],
+              items:[[5,4],[4,1],[3,5],[2,4]],
+              deposit:[[0,5]],
+              obstacles:[[4,3],[3,3],[3,4],[2,2],[1,3]],
+              difficulty:"Médio/Avançado",
+              desc:"Evita os avisos ⚠️ e não cai em armadilhas digitais."
+            },
+            {
+              size:7,
+              robot:[6,3],
+              items:[[5,5],[4,1],[3,5],[2,4]],
+              deposit:[[0,5]],
+              obstacles:[[4,3],[3,3],[3,4],[2,2],[1,3],[1,4]],
+              difficulty:"Difícil",
+              desc:"Caixa de correio cheia de lixo. Filtra tudo o que é perigoso."
+            },
+            {
+              size:7,
+              robot:[6,3],
+              items:[[5,5],[4,1],[3,5],[2,4],[1,2]],
+              deposit:[[0,5]],
+              obstacles:[[4,3],[3,3],[3,4],[2,2],[1,3],[1,4],[2,5]],
+              difficulty:"Desafio",
+              desc:"Desafio final de phishing & spam! Mantém apenas mensagens seguras."
+            }
+          ]
+        },
+        backup: {
+          name: "Backups Seguros",
+          emoji: "💾🛡️",
+          itemEmojis: ["💾","📁","📦"],
+          obstacleEmoji: "🧱",
+          levels: [
+            {
+              size:6,
+              robot:[5,0],
+              items:[[4,2],[2,3]],
+              deposit:[[0,5]],
+              obstacles:[[3,2],[3,3]],
+              difficulty:"Fácil",
+              desc:"Guarda cópias de ficheiros importantes na zona de backup."
+            },
+            {
+              size:7,
+              robot:[6,0],
+              items:[[5,3],[4,5],[2,4]],
+              deposit:[[0,6]],
+              obstacles:[[4,2],[3,2],[3,3],[2,5]],
+              difficulty:"Médio",
+              desc:"Backups em vários sítios. Garante que tudo fica bem guardado."
+            },
+            {
+              size:7,
+              robot:[6,0],
+              items:[[5,3],[4,5],[3,1],[2,4]],
+              deposit:[[0,6]],
+              obstacles:[[4,2],[3,2],[3,3],[2,5],[1,3]],
+              difficulty:"Médio/Avançado",
+              desc:"Mais pastas e mais dados para guardar. Não deixes nada importante para trás."
+            },
+            {
+              size:7,
+              robot:[6,1],
+              items:[[5,3],[5,5],[4,1],[2,4]],
+              deposit:[[0,6]],
+              obstacles:[[4,2],[3,2],[3,3],[3,4],[2,5],[1,3]],
+              difficulty:"Difícil",
+              desc:"Os backups têm de ficar afastados das zonas de risco. Pensa na melhor sequência."
+            },
+            {
+              size:7,
+              robot:[6,1],
+              items:[[5,3],[5,5],[4,1],[3,6],[2,4]],
+              deposit:[[0,6]],
+              obstacles:[[4,2],[3,2],[3,3],[3,4],[2,5],[1,3],[1,5]],
+              difficulty:"Desafio",
+              desc:"Desafio final de backups! Protege os dados com um caminho bem planeado."
+            }
+          ]
+        }
+      }
+    }
+  };
+
+  /* ESTADO GLOBAL */
+  let currentCycleKey = null;
+  let currentThemeKey = null;
+  let currentCycle = null;
+  let currentTheme = null;
+  let currentLevelIndex = 0;
+  let levelState = null;
+  let dir = 0; // 0 cima,1 direita,2 baixo,3 esquerda
+  let carriedItem = false;
+  let moveCount = 0;
+  let isMuted = false;
+  let runningQueue = false;
+  let queuedCommands = [];
+  let shouldDanceOnRender = false;
+
+  // ⭐ Estrelas justas por nível: ótimo calculado automaticamente
+  let levelOptimalMoves = null;
+
+  const DIR_ARROWS = ["⬆️","➡️","⬇️","⬅️"];
+
+  const menuScreen = document.getElementById("menu-screen");
+  const themes1cScreen = document.getElementById("themes-1c");
+  const themes2cScreen = document.getElementById("themes-2c");
+  const gameScreen = document.getElementById("game-screen");
+
+  const crumbTheme = document.getElementById("crumb-theme");
+  const crumbLevel = document.getElementById("crumb-level");
+  const pillDifficulty = document.getElementById("pill-difficulty");
+
+  const levelTitleText = document.getElementById("level-title-text");
+  const levelEmoji = document.getElementById("level-emoji");
+  const levelDesc = document.getElementById("level-desc");
+  const gridEl = document.getElementById("grid");
+  const feedbackEl = document.getElementById("feedback");
+  const starsEl = document.getElementById("stars");
+  const movesEl = document.getElementById("moves");
+  const hintTextEl = document.getElementById("hint-text");
+
+  const queueBox = document.getElementById("queue-box");
+  const queueCommandsEl = document.getElementById("queue-commands");
+  const runQueueBtn = document.getElementById("btn-run-queue");
+  const undoQueueBtn = document.getElementById("btn-undo-queue");
+  const clearQueueBtn = document.getElementById("btn-clear-queue");
+  const resetLevelBtn = document.getElementById("btn-reset-level");
+
+  const muteBtn = document.getElementById("btn-mute");
+  const resetLevelTopBtn = document.getElementById("btn-reset-level-top");
+  const resetThemeBtn = document.getElementById("btn-reset-theme");
+
+  const popup = document.getElementById("popup-complete");
+  const popupTitle = document.getElementById("popup-title");
+  const popupStars = document.getElementById("popup-stars");
+  const popupText = document.getElementById("popup-text");
+  const popupNext = document.getElementById("popup-next");
+
+  const soundMove = document.getElementById("soundMove");
+  const soundSuccess = document.getElementById("soundSuccess");
+  const soundError = document.getElementById("soundError");
+  const soundBump = document.getElementById("soundBump");
+  const soundVictory = document.getElementById("soundVictory");
+
+  /* PROGRESSO EM localStorage */
+  const STORAGE_KEY = "vanberto_ciber_progress_v1";
+
+  function loadAllProgress(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return {};
+      return JSON.parse(raw);
+    }catch(e){ return {}; }
+  }
+  function saveAllProgress(obj){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+    }catch(e){}
+  }
+  function loadProgress(cycleKey, themeKey){
+    const all = loadAllProgress();
+    if(!all[cycleKey] || !all[cycleKey][themeKey]) return {currentLevelIndex:0};
+    return all[cycleKey][themeKey];
+  }
+  function saveProgress(cycleKey, themeKey, data){
+    const all = loadAllProgress();
+    if(!all[cycleKey]) all[cycleKey] = {};
+    all[cycleKey][themeKey] = data;
+    saveAllProgress(all);
+  }
+
+  function isQueueMode(){
+    return currentCycle && currentCycle.mode === "queue";
+  }
+
+  function setFeedback(msg, type){
+    feedbackEl.textContent = msg;
+    feedbackEl.classList.remove("feedback-ok","feedback-err","feedback-warn");
+    if(type==="ok") feedbackEl.classList.add("feedback-ok");
+    else if(type==="err") feedbackEl.classList.add("feedback-err");
+    else if(type==="warn") feedbackEl.classList.add("feedback-warn");
+  }
+
+  function updateMoves(){
+    movesEl.textContent = "Movimentos: " + moveCount;
+  }
+
+  function setStars(n){
+    let txt = "";
+    for(let i=0;i<3;i++) txt += i<n ? "⭐" : "☆";
+    starsEl.textContent = txt;
+  }
+
+  function playSound(el){
+    if(!el || isMuted) return;
+    try{
+      el.pause();
+      el.currentTime = 0;
+      el.play();
+    }catch(e){}
+  }
+
+  function playVictorySound(){
+    if(!soundVictory || isMuted) return;
+    try{
+      soundVictory.pause();
+      soundVictory.currentTime = 0;
+      soundVictory.playbackRate = 1.4;
+      soundVictory.play();
+    }catch(e){}
+  }
+
+  /* POPUP GENÉRICO */
+  function showPopup(message, onConfirm){
+    const box = document.createElement("div");
+    box.style.position = "fixed";
+    box.style.inset = "0";
+    box.style.background = "rgba(0,0,0,0.35)";
+    box.style.display = "flex";
+    box.style.alignItems = "center";
+    box.style.justifyContent = "center";
+    box.style.zIndex = "9999";
+
+    box.innerHTML = `
+      <div style="
+        background:white;
+        padding:16px 20px;
+        border-radius:12px;
+        text-align:center;
+        max-width:280px;
+        border:1px solid #c7d2fe;
+        box-shadow:0 10px 30px rgba(0,0,0,0.25);
+        font-family:system-ui,sans-serif;
+      ">
+        <p style="font-size:0.9rem;color:#475569;margin-bottom:14px;">
+          ${message}
+        </p>
+        <button id="confirm-popup" style="
+          padding:6px 12px;
+          border:none;
+          background:#93c5fd;
+          border-radius:999px;
+          cursor:pointer;
+          margin-right:8px;
+        ">Sim</button>
+        <button id="cancel-popup" style="
+          padding:6px 12px;
+          border:1px solid #cbd5e1;
+          background:#f1f5f9;
+          border-radius:999px;
+          cursor:pointer;
+        ">Não</button>
+      </div>
+    `;
+    document.body.appendChild(box);
+
+    document.getElementById("cancel-popup").onclick = () => box.remove();
+    document.getElementById("confirm-popup").onclick = () => {
+      box.remove();
+      if(typeof onConfirm === "function") onConfirm();
+    };
+  }
+
+  if(muteBtn){
+    muteBtn.addEventListener("click", () => {
+      isMuted = !isMuted;
+      muteBtn.textContent = isMuted ? "🔇 Sem som" : "🔊 Som";
+    });
+  }
+
+  /* DESBLOQUEAR ÁUDIO */
+  let audioUnlocked = false;
+  document.addEventListener("click", () => {
+    if (!audioUnlocked) {
+      try {
+        soundVictory.volume = 0.01;
+        soundVictory.play().then(() => {
+          soundVictory.pause();
+          soundVictory.currentTime = 0;
+          soundVictory.volume = 1.0;
+          audioUnlocked = true;
+        }).catch(()=>{});
+      } catch(e){}
+    }
+  }, { once: true });
+
+  /* NAVEGAÇÃO MENU / CICLOS */
+
+  document.getElementById("btn-cycle-1c").addEventListener("click", () => {
+    menuScreen.classList.add("hidden");
+    themes1cScreen.classList.remove("hidden");
+  });
+  document.getElementById("btn-cycle-2c").addEventListener("click", () => {
+    menuScreen.classList.add("hidden");
+    themes2cScreen.classList.remove("hidden");
+  });
+  document.getElementById("btn-back-menu-1c").addEventListener("click", () => {
+    themes1cScreen.classList.add("hidden");
+    menuScreen.classList.remove("hidden");
+  });
+  document.getElementById("btn-back-menu-2c").addEventListener("click", () => {
+    themes2cScreen.classList.add("hidden");
+    menuScreen.classList.remove("hidden");
+  });
+  document.getElementById("btn-main-menu").addEventListener("click", () => {
+    runningQueue = false;
+    popup.classList.remove("visible");
+    gameScreen.classList.add("hidden");
+    themes1cScreen.classList.add("hidden");
+    themes2cScreen.classList.add("hidden");
+    menuScreen.classList.remove("hidden");
+    currentCycleKey = null;
+    currentThemeKey = null;
+    currentCycle = null;
+    currentTheme = null;
+  });
+  document.getElementById("btn-back-themes").addEventListener("click", () => {
+    runningQueue = false;
+    popup.classList.remove("visible");
+    gameScreen.classList.add("hidden");
+    if(currentCycleKey === "1c"){
+      themes1cScreen.classList.remove("hidden");
+    }else if(currentCycleKey === "2c"){
+      themes2cScreen.classList.remove("hidden");
+    }
+  });
+
+  /* RESET NÍVEL (painel comandos) */
+  resetLevelBtn.addEventListener("click", () => {
+    if(!currentTheme) return;
+    runningQueue = false;
+    popup.classList.remove("visible");
+    resetQueue();
+    loadLevel(currentLevelIndex);
+  });
+
+  /* BOTÃO TOPO 🔁 Reiniciar nível */
+  resetLevelTopBtn.addEventListener("click", () => {
+    if (!currentTheme) {
+      setFeedback("Entra numa missão para a poderes reiniciar.", "warn");
+      return;
+    }
+    showPopup("🔁 Queres reiniciar esta missão?", () => {
+      runningQueue = false;
+      popup.classList.remove("visible");
+      resetQueue();
+      loadLevel(currentLevelIndex);
+      setFeedback("↺ Missão reiniciada!", "ok");
+    });
+  });
+
+  /* BOTÃO TOPO 🗑 Reset missão (voltar ao nível 1 do tema atual) */
+  resetThemeBtn.addEventListener("click", () => {
+    if (!currentTheme) {
+      setFeedback("Escolhe primeiro um tema no menu.", "warn");
+      return;
+    }
+    showPopup("🗑 Tens a certeza que queres voltar ao nível 1 deste tema?", () => {
+      const all = loadAllProgress();
+      if (!all[currentCycleKey]) all[currentCycleKey] = {};
+      all[currentCycleKey][currentThemeKey] = { currentLevelIndex: 0 };
+      saveAllProgress(all);
+
+      runningQueue = false;
+      popup.classList.remove("visible");
+      currentLevelIndex = 0;
+      resetQueue();
+      loadLevel(0);
+
+      setFeedback("✨ Tema reiniciado! Estás novamente na primeira missão.", "ok");
+    });
+  });
+
+  /* ESCOLHA DE TEMA */
+  document.querySelectorAll(".theme-card").forEach(card => {
+    card.addEventListener("click", () => {
+      const cycleKey = card.getAttribute("data-cycle");
+      const themeKey = card.getAttribute("data-theme");
+      startTheme(cycleKey, themeKey);
+    });
+  });
+
+  function startTheme(cycleKey, themeKey){
+    currentCycleKey = cycleKey;
+    currentThemeKey = themeKey;
+    currentCycle = GAME_DATA[cycleKey];
+    currentTheme = currentCycle.themes[themeKey];
+
+    const progress = loadProgress(cycleKey, themeKey);
+    currentLevelIndex = Math.min(progress.currentLevelIndex || 0, currentTheme.levels.length - 1);
+
+    crumbTheme.textContent = currentTheme.name + " " + currentTheme.emoji;
+    hintTextEl.textContent = currentCycle.mode === "queue"
+      ? "No 2.º ciclo, escolhes a sequência de comandos e só depois carregas em “Executar sequência”, como num programa."
+      : "No 1.º ciclo, os comandos são imediatos. Só podes transportar 1 ficheiro de cada vez até à zona segura.";
+
+    menuScreen.classList.add("hidden");
+    themes1cScreen.classList.add("hidden");
+    themes2cScreen.classList.add("hidden");
+    gameScreen.classList.remove("hidden");
+
+    const queueMode = isQueueMode();
+    queueBox.classList.toggle("hidden", !queueMode);
+    runQueueBtn.style.display = queueMode ? "inline-flex" : "none";
+    undoQueueBtn.style.display = queueMode ? "inline-flex" : "none";
+    clearQueueBtn.style.display = queueMode ? "inline-flex" : "none";
+
+    resetQueue();
+    loadLevel(currentLevelIndex);
+  }
+
+  function buildLevelState(base){
+    const itemEmojis = currentTheme.itemEmojis || [];
+    const items = (base.items || []).map((pos, idx) => ({
+      row: pos[0],
+      col: pos[1],
+      emojiIndex: itemEmojis.length ? (idx % itemEmojis.length) : 0
+    }));
+    return {
+      size: base.size,
+      robot: [base.robot[0], base.robot[1]],
+      items,
+      deposit: (base.deposit || []).map(d=>[d[0],d[1]]),
+      obstacles: (base.obstacles || []).map(o=>[o[0],o[1]])
+    };
+  }
+
+  /* =========================================================
+     ⭐ CÁLCULO DO ÓTIMO DO NÍVEL (BFS por estados)
+     Conta comandos exatamente como o teu moveCount:
+     MOVE, LEFT, RIGHT, COLLECT, DROP -> cada um vale 1
+     ========================================================= */
+
+  function computeOptimalMovesForLevel(base){
+    const size = base.size;
+
+    const obstacles = new Set((base.obstacles || []).map(o => `${o[0]},${o[1]}`));
+    const deposits  = new Set((base.deposit || []).map(d => `${d[0]},${d[1]}`));
+    const items = base.items || [];
+    const nItems = items.length;
+
+    if(nItems === 0) return 0;
+
+    const itemIndexByPos = new Map();
+    for(let i=0;i<nItems;i++){
+      itemIndexByPos.set(`${items[i][0]},${items[i][1]}`, i);
+    }
+
+    const startR = base.robot[0];
+    const startC = base.robot[1];
+    const startDir = 0; // igual ao teu loadLevel
+    const startCarried = 0;
+    const startMask = (1 << nItems) - 1;
+
+    function encode(r,c,dir,carried,mask){
+      // Compacto e suficiente para níveis até 7x7 com poucos itens
+      return (((((r * 16 + c) * 4 + dir) * 2 + carried) << 8) | mask);
+    }
+
+    const q = [];
+    const dist = new Map();
+
+    const startKey = encode(startR,startC,startDir,startCarried,startMask);
+    dist.set(startKey, 0);
+    q.push([startR,startC,startDir,startCarried,startMask]);
+
+    const dr = [-1,0,1,0];
+    const dc = [0,1,0,-1];
+
+    while(q.length){
+      const [r,c,dir,carried,mask] = q.shift();
+      const d0 = dist.get(encode(r,c,dir,carried,mask));
+
+      if(mask === 0 && carried === 0){
+        return d0;
+      }
+
+      // MOVE
+      {
+        const nr = r + dr[dir];
+        const nc = c + dc[dir];
+        if(nr>=0 && nr<size && nc>=0 && nc<size && !obstacles.has(`${nr},${nc}`)){
+          const k = encode(nr,nc,dir,carried,mask);
+          if(!dist.has(k)){
+            dist.set(k, d0+1);
+            q.push([nr,nc,dir,carried,mask]);
+          }
+        }
+      }
+
+      // LEFT
+      {
+        const nd = (dir + 3) % 4;
+        const k = encode(r,c,nd,carried,mask);
+        if(!dist.has(k)){
+          dist.set(k, d0+1);
+          q.push([r,c,nd,carried,mask]);
+        }
+      }
+
+      // RIGHT
+      {
+        const nd = (dir + 1) % 4;
+        const k = encode(r,c,nd,carried,mask);
+        if(!dist.has(k)){
+          dist.set(k, d0+1);
+          q.push([r,c,nd,carried,mask]);
+        }
+      }
+
+      // COLLECT
+      if(carried === 0){
+        const idx = itemIndexByPos.get(`${r},${c}`);
+        if(idx !== undefined){
+          const bit = 1 << idx;
+          if(mask & bit){
+            const newMask = mask & ~bit;
+            const k = encode(r,c,dir,1,newMask);
+            if(!dist.has(k)){
+              dist.set(k, d0+1);
+              q.push([r,c,dir,1,newMask]);
+            }
+          }
+        }
+      }
+
+      // DROP
+      if(carried === 1 && deposits.has(`${r},${c}`)){
+        const k = encode(r,c,dir,0,mask);
+        if(!dist.has(k)){
+          dist.set(k, d0+1);
+          q.push([r,c,dir,0,mask]);
+        }
+      }
+    }
+
+    return null;
+  }
+
+  /* ⭐⭐⭐ Estrelas justas por nível */
+  function calculateStars(moves){
+    if(levelOptimalMoves == null){
+      // fallback (não deve acontecer, mas mantém estabilidade)
+      if(moves <= 12) return 3;
+      if(moves <= 20) return 2;
+      return 1;
+    }
+
+    const optimal = levelOptimalMoves;
+    const margin = Math.max(2, Math.ceil(optimal * 0.25)); // ajusta se quiseres
+    const twoStarMax = optimal + margin;
+
+    if(moves <= optimal) return 3;
+    if(moves <= twoStarMax) return 2;
+    return 1;
+  }
+
+  function loadLevel(index){
+    const levels = currentTheme.levels;
+    if(index < 0 || index >= levels.length) return;
+    currentLevelIndex = index;
+
+    const base = levels[index];
+    levelState = buildLevelState(base);
+
+    // ⭐ calcula o ótimo deste nível (para estrelas corretas)
+    levelOptimalMoves = computeOptimalMovesForLevel(base);
+
+    dir = 0;
+    carriedItem = false;
+    moveCount = 0;
+    updateMoves();
+    setStars(0);
+    runningQueue = false;
+    resetQueue();
+    popup.classList.remove("visible");
+    shouldDanceOnRender = false;
+
+    crumbLevel.textContent = "Nível " + (currentLevelIndex+1) + " de " + levels.length;
+    pillDifficulty.textContent = "Dificuldade: " + base.difficulty;
+    levelTitleText.textContent = currentTheme.name;
+    levelEmoji.textContent = currentTheme.emoji;
+    levelDesc.textContent = "Missão " + (currentLevelIndex+1) + ": " + base.desc + " Lembra-te: o VanBerto só pode transportar 1 ficheiro de cada vez.";
+
+    setFeedback("Guia o VanBerto até recolher tudo o que é importante e deposita na zona segura 🛡️.", "info");
+    renderGrid();
+  }
+
+  function renderGrid(){
+    gridEl.innerHTML = "";
+    const size = levelState.size;
+    gridEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+
+    for(let r=0;r<size;r++){
+      for(let c=0;c<size;c++){
+        const cell = document.createElement("div");
+        cell.className = "cell";
+
+        if(levelState.obstacles.some(o => o[0]===r && o[1]===c)){
+          cell.classList.add("obstacle");
+          const span = document.createElement("span");
+          span.className = "obstacle-emoji";
+          span.textContent = currentTheme.obstacleEmoji || "⛔";
+          cell.appendChild(span);
+        }
+
+        if(levelState.deposit.some(d => d[0]===r && d[1]===c)){
+          cell.classList.add("deposit");
+          cell.innerHTML = `<span class="deposit-emoji">🛡️</span>`;
+        }
+
+        const itemAt = levelState.items.find(it => it.row===r && it.col===c);
+        if(itemAt){
+          cell.classList.add("item");
+          const list = currentTheme.itemEmojis || [];
+          const emoji = list.length ? list[itemAt.emojiIndex % list.length] : "⭐";
+          cell.innerHTML = `<span class="item-emoji">${emoji}</span>`;
+        }
+
+        if(levelState.robot[0]===r && levelState.robot[1]===c){
+          cell.classList.add("robot-cell");
+          const angle = dir * 90;
+          cell.innerHTML = `
+            <div class="robot-icon" style="transform: rotate(${angle}deg);">
+              ${VANBERTO_SVG}
+            </div>
+            <span class="robot-dir">${DIR_ARROWS[dir]}</span>
+          `;
+        }
+
+        gridEl.appendChild(cell);
+      }
+    }
+
+    if(shouldDanceOnRender){
+      const robotIcon = document.querySelector(".robot-cell .robot-icon");
+      if(robotIcon){
+        robotIcon.classList.add("robot-dance");
+        setTimeout(()=>robotIcon.classList.remove("robot-dance"), 1000);
+      }
+      shouldDanceOnRender = false;
+    }
+  }
+
+  /* FILA DE COMANDOS (2.º CICLO) */
+
+  function resetQueue(){
+    queuedCommands = [];
+    renderQueue();
+  }
+
+  function renderQueue(){
+    queueCommandsEl.innerHTML = "";
+    queuedCommands.forEach(cmd => {
+      const span = document.createElement("span");
+      span.className = "queue-chip";
+      span.textContent = cmd.label;
+      queueCommandsEl.appendChild(span);
+    });
+  }
+
+  runQueueBtn.addEventListener("click", () => {
+    if(!isQueueMode() || runningQueue || !levelState) return;
+    if(queuedCommands.length === 0){
+      setFeedback("Escolhe alguns comandos e depois executa a sequência, como se fosses programadora.", "warn");
+      return;
+    }
+    runningQueue = true;
+    const toRun = [...queuedCommands];
+    const runNext = () => {
+      if(!runningQueue) return;
+      if(toRun.length === 0){
+        runningQueue = false;
+        return;
+      }
+      const action = toRun.shift();
+      runSingleCommand(action.cmd, true, () => {
+        setTimeout(runNext, 230);
+      });
+    };
+    runNext();
+  });
+
+  clearQueueBtn.addEventListener("click", () => {
+    if(!isQueueMode() || runningQueue) return;
+    resetQueue();
+    setFeedback("🧹 Sequência limpa. Escolhe novos comandos.", "info");
+  });
+
+  undoQueueBtn.addEventListener("click", () => {
+    if(!isQueueMode() || runningQueue) return;
+    queuedCommands.pop();
+    renderQueue();
+    setFeedback("Apagaste o último comando da sequência.", "info");
+  });
+
+  /* EXECUÇÃO DE COMANDOS */
+
+  function runSingleCommand(cmd, fromQueue=false, doneCallback=null){
+    if(!levelState) { if(doneCallback) doneCallback(); return; }
+
+    moveCount++;
+    updateMoves();
+
+    if(cmd === "MOVE"){
+      moveForward();
+    }else if(cmd === "LEFT"){
+      turnRobot("left");
+    }else if(cmd === "RIGHT"){
+      turnRobot("right");
+    }else if(cmd === "COLLECT"){
+      grabItem();
+    }else if(cmd === "DROP"){
+      dropItem();
+    }
+
+    renderGrid();
+    if(doneCallback) doneCallback();
+  }
+
+  function moveForward(){
+    const size = levelState.size;
+    let [r,c] = levelState.robot;
+    let nr = r, nc = c;
+
+    if(dir===0) nr--;
+    else if(dir===1) nc++;
+    else if(dir===2) nr++;
+    else if(dir===3) nc--;
+
+    if(nr<0 || nr>=size || nc<0 || nc>=size){
+      setFeedback("❌ O VanBerto bateu no fim da grelha do computador. Tenta outro caminho.", "err");
+      playSound(soundBump);
+      return;
+    }
+
+    if(levelState.obstacles.some(o => o[0]===nr && o[1]===nc)){
+      setFeedback("❌ Há uma zona perigosa nesse quadrado. Não podes passar por cima.", "err");
+      playSound(soundBump);
+      return;
+    }
+
+    levelState.robot = [nr,nc];
+    playSound(soundMove);
+  }
+
+  function turnRobot(direction){
+    if(direction==="left") dir = (dir + 3) % 4;
+    else dir = (dir + 1) % 4;
+    playSound(soundMove);
+  }
+
+  function grabItem(){
+    const [r,c] = levelState.robot;
+
+    if(carriedItem){
+      setFeedback("❌ Já estás a transportar um ficheiro. Primeiro deposita-o na zona segura 🛡️.", "warn");
+      playSound(soundError);
+      return;
+    }
+
+    const idx = levelState.items.findIndex(it => it.row===r && it.col===c);
+    if(idx===-1){
+      setFeedback("❌ Aqui não há nada para recolher.", "err");
+      playSound(soundError);
+      return;
+    }
+
+    levelState.items.splice(idx,1);
+    carriedItem = true;
+    setFeedback("📦 Ficheiro recolhido! Agora leva-o para a zona segura. Só podes levar 1 de cada vez.", "ok");
+    playSound(soundSuccess);
+  }
+
+  function dropItem(){
+    const [r,c] = levelState.robot;
+    const onDeposit = levelState.deposit.some(d => d[0]===r && d[1]===c);
+
+    if(!carriedItem && !onDeposit){
+      setFeedback("❌ Não tens nada para depositar e não estás na zona segura.", "err");
+      playSound(soundError);
+      return;
+    }
+
+    if(!carriedItem && onDeposit){
+      setFeedback("❌ Não tens nenhum ficheiro para guardar.", "err");
+      playSound(soundError);
+      return;
+    }
+
+    if(carriedItem && !onDeposit){
+      setFeedback("❌ Só podes depositar na zona segura 🛡️.", "err");
+      playSound(soundError);
+      return;
+    }
+
+    carriedItem = false;
+
+    if(levelState.items.length===0){
+      handleLevelComplete();
+    }else{
+      setFeedback("✅ Depósito correto! Ainda há ficheiros para tratar.", "ok");
+      playSound(soundSuccess);
+    }
+  }
+
+  function handleLevelComplete(){
+    const used = moveCount;
+    const stars = calculateStars(used);
+    setStars(stars);
+
+    if(stars === 3){
+      setFeedback("🎉 Perfeito! Sistema super protegido com poucos comandos!", "ok");
+    } else if(stars === 2){
+      setFeedback("👏 Muito bem! Podes ainda encurtar um bocadinho o caminho.", "ok");
+    } else {
+      setFeedback("🙂 Missão cumprida! O caminho está certo, mas um pouco longo.", "ok");
+    }
+
+    playVictorySound();
+    shouldDanceOnRender = true;
+
+    const buttons = document.querySelectorAll(".cmd-btn");
+    buttons.forEach(b => b.disabled = true);
+
+    const levels = currentTheme.levels;
+    let newIndex = currentLevelIndex;
+    if(currentLevelIndex < levels.length - 1){
+      newIndex = currentLevelIndex + 1;
+    }
+    saveProgress(currentCycleKey, currentThemeKey, { currentLevelIndex:newIndex });
+
+    setTimeout(() => {
+      buttons.forEach(b => b.disabled = false);
+
+      popupTitle.textContent = "Missão concluída!";
+      popupStars.textContent = starsEl.textContent;
+
+      const bestTxt = (levelOptimalMoves != null) ? ` Melhor possível: ${levelOptimalMoves}.` : "";
+      popupText.textContent = `Os teus movimentos: ${used}.${bestTxt} O computador está mais seguro!`;
+
+      popup.classList.add("visible");
+
+      const hasNext = currentLevelIndex < levels.length - 1;
+      popupNext.textContent = hasNext ? "Próxima missão" : "Voltar aos temas";
+
+      popupNext.onclick = () => {
+        popup.classList.remove("visible");
+        if(hasNext){
+          loadLevel(currentLevelIndex + 1);
+        } else {
+          gameScreen.classList.add("hidden");
+          if(currentCycleKey === "1c"){
+            themes1cScreen.classList.remove("hidden");
+          } else {
+            themes2cScreen.classList.remove("hidden");
+          }
+        }
+      };
+    }, 900);
+  }
+
+  /* LIGAR BOTÕES DE COMANDO */
+
+  document.querySelectorAll(".cmd-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if(!levelState) return;
+      const cmd = btn.getAttribute("data-cmd");
+      const label = btn.textContent.trim();
+
+      if(isQueueMode()){
+        if(runningQueue) return;
+        queuedCommands.push({cmd, label});
+        renderQueue();
+        setFeedback("Comando adicionado à sequência. Quando estiveres pronta, carrega em “Executar sequência”.", "info");
+      }else{
+        runSingleCommand(cmd);
+      }
+    });
+  });
+
+  /* MOSTRAR MENU INICIAL POR DEFEITO */
+  menuScreen.classList.remove("hidden");
+</script>
+
+</body>
+</html>
